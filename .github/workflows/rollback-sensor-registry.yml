@@ -8,13 +8,14 @@ on:
         required: true
         default: 'all'
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   rollback:
     name: "🔄 Rollback Sensor Version"
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout main branch
         uses: actions/checkout@v4

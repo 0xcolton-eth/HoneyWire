@@ -6,14 +6,15 @@ on:
       - 'sensor/**/v*.*.*'
   workflow_dispatch:
 
-permissions:
-  contents: write
-  packages: write
+permissions: {}
 
 jobs:
   publish:
     name: "📦 Publish Sensor Manifest"
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
