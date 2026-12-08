@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"time"
 	"strings"
 
@@ -24,10 +25,20 @@ func performRollback(reason string, hasBackup bool, backupPath, composePath stri
 			rollbackCtx, rollbackCancel := context.WithTimeout(context.Background(), 5*time.Minute)
 			defer rollbackCancel()
 
-			rollbackArgs := append(cmdBase, "-f", ComposeFile, "-p", ProjectName, "up", "-d", "--remove-orphans")
-			// codeql[go/command-injection]
-			// nosemgrep: go.lang.security.audit.dangerous-exec-command.dangerous-exec-command
-			rollbackCmd := exec.CommandContext(rollbackCtx, rollbackArgs[0], rollbackArgs[1:]...)
+		validInput := regexp.MustCompile(`^[a-zA-Z0-9_\-\./\\]+$`)
+		for _, arg := range cmdBase {
+			if !validInput.MatchString(arg) {
+				return fmt.Errorf("invalid input")
+			}
+		}
+		if !validInput.MatchString(ComposeFile) {
+			return fmt.Errorf("invalid input")
+		}
+		if !validInput.MatchString(ProjectName) {
+			return fmt.Errorf("invalid input")
+		}
+		rollbackArgs := append(cmdBase, "-f", ComposeFile, "-p", ProjectName, "up", "-d", "--remove-orphans")
+		rollbackCmd := exec.CommandContext(rollbackCtx, rollbackArgs[0], rollbackArgs[1:]...)
 			rollbackCmd.Dir = DeployDir
 			rollbackCmd.Stdout = os.Stdout
 			rollbackCmd.Stderr = os.Stderr
