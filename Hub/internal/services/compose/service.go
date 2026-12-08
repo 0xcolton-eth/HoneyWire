@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -136,6 +137,9 @@ func (s *Service) fetchStrictCatalogManifests(currentHubVersion string) ([]model
 	return result, nil
 }
 
+var safeSegment = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+var safeVersionSegment = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+
 func (s *Service) FetchSpecificManifest(sensorID, targetVersion string) (*models.SensorManifest, error) {
 	cleanVersion := strings.TrimPrefix(targetVersion, "v")
 
@@ -145,6 +149,9 @@ func (s *Service) FetchSpecificManifest(sensorID, targetVersion string) (*models
 	}
 
 	sensorName := strings.TrimPrefix(sensorID, "hw-sensor-")
+	if !safeSegment.MatchString(sensorName) || !safeVersionSegment.MatchString(cleanVersion) || cleanVersion == "." || cleanVersion == ".." {
+		return nil, fmt.Errorf("invalid sensor or version")
+	}
 	manifestURL := fmt.Sprintf("%s/%s-v%s.json", strings.TrimRight(registryURL, "/"), sensorName, cleanVersion)
 
 	cacheKey := sensorID + "-v" + cleanVersion
