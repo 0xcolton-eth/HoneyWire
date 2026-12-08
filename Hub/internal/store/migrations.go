@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -357,6 +358,16 @@ func createPreMigrationBackup(db *sql.DB, dbPath string, fromVersion int) error 
 }
 
 func copyFile(src, dst string) error {
+	for _, seg := range strings.Split(filepath.ToSlash(src), "/") {
+		if seg == ".." {
+			return fmt.Errorf("invalid file path")
+		}
+	}
+	for _, seg := range strings.Split(filepath.ToSlash(dst), "/") {
+		if seg == ".." {
+			return fmt.Errorf("invalid file path")
+		}
+	}
 	in, err := os.Open(src)
 	if err != nil {
 		return err
