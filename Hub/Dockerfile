@@ -35,5 +35,6 @@ WORKDIR /app
 
 COPY --from=go-builder /build/honeywire-hub /app/
 
+USER 65532
 EXPOSE 8080
 CMD ["/app/honeywire-hub"]
