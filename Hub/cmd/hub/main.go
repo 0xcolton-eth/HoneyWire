@@ -116,8 +116,9 @@ func main() {
 
 	// 4. Start HTTP Server
 	server := &http.Server{
-		Addr:    ":" + cfg.Port,
-		Handler: r,
+		Addr:        ":" + cfg.Port,
+		Handler:     r,
+		ReadTimeout: 5 * time.Second,
 	}
 
 	go func() {

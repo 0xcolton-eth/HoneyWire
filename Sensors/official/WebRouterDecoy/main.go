@@ -276,8 +276,9 @@ func main() {
 	mux.HandleFunc("/login", handleLogin)
 
 	server := &http.Server{
-		Addr:    fmt.Sprintf("0.0.0.0:%s", port),
-		Handler: mux,
+		Addr:        fmt.Sprintf("0.0.0.0:%s", port),
+		Handler:     mux,
+		ReadTimeout: 5 * time.Second,
 	}
 
 	// Run server in background
