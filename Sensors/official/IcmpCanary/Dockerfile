@@ -15,6 +15,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o icmp-canary ./main.go
 # We use the standard image instead of :nonroot because raw sockets require UID 0
 FROM gcr.io/distroless/static-debian12:latest
 
-COPY --from=builder /src/Sensors/official/IcmpCanary/icmp-canary /app/icmp-canary
+COPY --from=builder --chown=1000:1000 /src/Sensors/official/IcmpCanary/icmp-canary /app/icmp-canary
 
+USER 1000
 CMD ["/app/icmp-canary"]

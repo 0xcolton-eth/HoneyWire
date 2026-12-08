@@ -13,6 +13,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o scan-detector ./main.g
 # STAGE 2: Distroless
 FROM gcr.io/distroless/static-debian12:latest
 
-COPY --from=builder /src/Sensors/official/NetworkScanDetector/scan-detector /app/scan-detector
+COPY --from=builder --chown=1000:1000 /src/Sensors/official/NetworkScanDetector/scan-detector /app/scan-detector
 
+USER 1000
 CMD ["/app/scan-detector"]
